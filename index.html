@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mario Kart WiiDS Build Helper</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#5b6572;--bd:#dde1e7;--ac:#e60012;--acx:#fff;--code:#0f1720;--codetx:#e6edf3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#171b22;--tx:#eef1f5;--mut:#9aa5b1;--bd:#2a313b;--ac:#ff4d5e;--acx:#14181f;--code:#080b0f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1116;--card:#171b22;--tx:#eef1f5;--mut:#9aa5b1;--bd:#2a313b;--ac:#ff4d5e;--acx:#14181f;--code:#080b0f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.05rem;margin:28px 0 10px}
+p.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.row{margin-bottom:14px}.row:last-child{margin-bottom:0}
+.row>label,.row>span.l{display:block;font-size:.85rem;color:var(--mut);margin-bottom:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-width:0;padding:9px 12px;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:10px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:var(--acx);font-weight:600}
+input[type=text]{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:var(--tx);font:inherit}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.95rem}
+.chk input{margin-top:5px}
+ol{list-style:none;counter-reset:s;padding:0;margin:0}
+ol li{counter-increment:s;margin-bottom:12px}
+ol li h3{font-size:1rem;margin:0 0 4px}
+ol li h3::before{content:counter(s);display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:var(--ac);color:var(--acx);font-size:.8rem;margin-right:8px}
+li p{margin:0 0 6px;color:var(--mut);font-size:.93rem}
+.code{position:relative;background:var(--code);border-radius:10px}
+.code pre{margin:0;padding:12px 70px 12px 12px;overflow-x:auto;color:var(--codetx);font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code button{position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:8px;border:1px solid #3a434f;background:#222a33;color:#e6edf3;font:12px system-ui;cursor:pointer}
+ul.n{margin:0;padding-left:20px;color:var(--mut);font-size:.93rem}
+ul.n li{margin-bottom:4px}
+a{color:var(--ac)}
+.hide{display:none}
+footer{color:var(--mut);font-size:.8rem;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>Mario Kart WiiDS Build Helper</h1>
+<p class="sub">Pick your setup and get the exact commands for Ethan’s 3DS port of Mario Kart Wii. This page only writes text: it never touches your disc or any game files.</p>
+
+<div class="card">
+  <div class="row"><span class="l">Your computer</span>
+    <div class="seg" data-k="os"><button data-v="win" class="on">Windows</button><button data-v="mac">macOS</button><button data-v="linux">Linux</button></div></div>
+  <div class="row"><span class="l">What are you doing?</span>
+    <div class="seg" data-k="task"><button data-v="build" class="on">First build</button><button data-v="update">Update a build</button><button data-v="cia">Just the 1.2.2 CIA</button></div></div>
+  <div class="row" id="winRow"><span class="l">Windows method</span>
+    <div class="seg" data-k="win"><button data-v="bat" class="on">Build.bat (easy)</button><button data-v="manual">Manual script</button></div></div>
+  <div class="row" id="discRow"><label for="disc">Path to your Mario Kart Wii USA disc (RMCE01, .iso or .wbfs)</label>
+    <input type="text" id="disc" value="C:/Games/RMCE01.wbfs" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+  <div class="row" id="delRow"><label class="chk"><input type="checkbox" id="del"><span>Delete the converted data afterwards (frees about 20 GB, but later updates then rebuild everything)</span></label></div>
+</div>
+
+<h2>Your steps</h2>
+<ol id="out"></ol>
+
+<h2>Good to know</h2>
+<div class="card"><ul class="n">
+<li>You need your own Mario Kart Wii USA disc dump, about 30 GB free on the computer and about 3 GB on the 3DS SD card.</li>
+<li>The 3DS needs Luma3DS and FBI. If it has never had homebrew sound, dump its DSP firmware with DSP1.</li>
+<li>The first build takes 20 to 60 minutes. If it stops, run it again and it resumes.</li>
+<li>Only Windows has been tested by the author.</li>
+<li>Moving from an older version (the sd:/3ds/mkw-3ds/ folder)? Copy rksys.dat, settings.dat, last-license.txt, the license-options-*.dat and mii-*.3dsmii files, and the ghosts folder into sd:/3ds/MKWiiDS/.</li>
+</ul></div>
+
+<footer>Unofficial helper based on the project README at v1.2.2. Not affiliated with Nintendo or the project’s author. Source and releases: <a href="https://github.com/ethanseagull/MarioKartWiiDS" target="_blank" rel="noopener">ethanseagull/MarioKartWiiDS</a>. Check the README for changes.</footer>
+</main>
+
+<script>
+var REPO='https://github.com/ethanseagull/MarioKartWiiDS';
+var S={os:'win',task:'build',win:'bat',del:false,disc:'C:/Games/RMCE01.wbfs',touched:false};
+var DEF={win:'C:/Games/RMCE01.wbfs',mac:'~/Games/RMCE01.wbfs',linux:'~/Games/RMCE01.wbfs'};
+function $(id){return document.getElementById(id)}
+
+function quoted(){
+  var d=S.disc.trim().replace(/"/g,'');
+  if(S.os==='win')return '"'+d.replace(/\\/g,'/')+'"';
+  return /^~\//.test(d)?'"$HOME/'+d.slice(2)+'"':'"'+d+'"';
+}
+function buildCmd(){
+  return (S.os==='win'?'py -3.12':'python3.12')+' tools/build.py --disc '+quoted()+(S.del?' --delete-converted':'');
+}
+var MAC_ENV='export CXX=g++-16\nexport FFMPEG="$(brew --prefix ffmpeg-full)/bin/ffmpeg"';
+
+function steps(){
+  var o=S.os,t=S.task,bat=(o==='win'&&S.win==='bat'),r=[];
+  var clone='git clone '+REPO+'.git\ncd MarioKartWiiDS';
+  if(t==='cia'){
+    r.push({t:'Download the CIA',n:'Get MarioKartWiiDS-v1.2.2.cia from the release page. This only works if you already built 1.2.0 or 1.2.1, so the data packs are in sd:/3ds/MKWiiDS/ on your SD card.',a:REPO+'/releases/tag/v1.2.2',al:'Open the v1.2.2 release'});
+    r.push({t:'Install it',n:'Copy the .cia to your 3DS and install it with FBI. Your saves are kept.'});
+    return r;
+  }
+  if(t==='build'){
+    if(bat){
+      r.push({t:'Get the source',n:'Download the repository as a zip and unzip it, or clone it.',c:clone});
+      r.push({t:'Run Build.bat',n:'Double-click Build.bat and select your disc. Python, Git and devkitPro are downloaded for you. It keeps about 20 GB of converted data so later updates are quick.'});
+    }else if(o==='win'){
+      r.push({t:'Install the tools',n:'Python 3.12, Git, and devkitPro with the 3ds-dev and gcc components.'});
+      r.push({t:'Clone and build',n:'Run in a terminal.',c:clone+'\n'+buildCmd()});
+    }else if(o==='mac'){
+      r.push({t:'Install the tools',n:'Install Homebrew first, then run this.',c:'brew install git python@3.12 node ffmpeg-full gcc@16\ncurl -LO https://github.com/devkitPro/pacman/releases/latest/download/devkitpro-pacman-installer.pkg\nsudo installer -pkg devkitpro-pacman-installer.pkg -target /\n# Apple Silicon only:\nsoftwareupdate --install-rosetta'});
+      r.push({t:'Add the 3DS toolchain',n:'Open a new terminal first.',c:'sudo dkp-pacman -S --needed --noconfirm 3ds-dev'});
+      r.push({t:'Clone and build',c:clone+'\n'+MAC_ENV+'\n'+buildCmd()});
+    }else{
+      r.push({t:'Install the tools',n:'For Ubuntu 24.04 (x86-64). Other distros need Python 3.12 exactly, GCC 13 or newer, Node.js, ffmpeg with soxr and devkitPro.',c:'sudo apt install git python3.12 python3.12-venv build-essential nodejs npm ffmpeg wget\nwget https://apt.devkitpro.org/install-devkitpro-pacman\nchmod +x install-devkitpro-pacman\nsudo ./install-devkitpro-pacman\nsudo dkp-pacman -S --needed --noconfirm 3ds-dev'});
+      r.push({t:'Clone and build',c:clone+'\n'+buildCmd()});
+    }
+  }else{
+    if(bat){
+      r.push({t:'Run Build.bat again',n:'Download the latest Build.bat first. Only what changed is rebuilt, usually a few minutes. A release that changes game data does a full build.'});
+    }else{
+      r.push({t:'Pull and rebuild',n:'Run from your existing clone. Only what changed is rebuilt unless the release changes game data.',c:'cd MarioKartWiiDS\n'+(o==='mac'?MAC_ENV+'\n':'')+'git pull\n'+buildCmd()});
+    }
+  }
+  r.push({t:'Find the output',n:'Results land in build/standard/output.',c:'build/standard/output'});
+  r.push({t:'Install on your 3DS',n:'Copy the sd/3ds folder to the root of your SD card. Then install the .cia with FBI, or run MarioKartWiiDS.3dsx from the Homebrew Launcher.'});
+  return r;
+}
+
+function copyText(btn,text){
+  function done(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1200)}
+  function fb(){
+    try{var x=document.createElement('textarea');x.value=text;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();var ok=document.execCommand('copy');x.remove();if(ok){done()}else{btn.textContent='Select text'}}
+    catch(e){btn.textContent='Select text'}
+  }
+  try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}
+}
+
+function render(){
+  var bat=(S.os==='win'&&S.win==='bat');
+  $('winRow').classList.toggle('hide',!(S.os==='win'&&S.task!=='cia'));
+  $('discRow').classList.toggle('hide',S.task==='cia'||bat);
+  $('delRow').classList.toggle('hide',S.task==='cia'||bat);
+  var out=$('out');out.textContent='';
+  steps().forEach(function(s){
+    var li=document.createElement('li'),h=document.createElement('h3');
+    h.textContent=s.t;li.appendChild(h);
+    if(s.n){var p=document.createElement('p');p.textContent=s.n;li.appendChild(p)}
+    if(s.a){var a=document.createElement('a');a.href=s.a;a.target='_blank';a.rel='noopener';a.textContent=s.al;var p2=document.createElement('p');p2.appendChild(a);li.appendChild(p2)}
+    if(s.c){
+      var box=document.createElement('div');box.className='code';
+      var pre=document.createElement('pre');pre.textContent=s.c;
+      var b=document.createElement('button');b.type='button';b.textContent='Copy';
+      b.onclick=function(){copyText(b,s.c)};
+      box.appendChild(pre);box.appendChild(b);li.appendChild(box);
+    }
+    out.appendChild(li);
+  });
+}
+
+document.querySelectorAll('.seg').forEach(function(g){
+  g.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var k=g.getAttribute('data-k');S[k]=b.getAttribute('data-v');
+    g.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+    if(k==='os'&&!S.touched){S.disc=DEF[S.os];$('disc').value=S.disc}
+    render();
+  });
+});
+$('disc').addEventListener('input',function(e){S.disc=e.target.value;S.touched=true;render()});
+$('del').addEventListener('change',function(e){S.del=e.target.checked;render()});
+render();
+</script>
+</body>
+</html>
